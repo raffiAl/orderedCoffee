@@ -24,7 +24,7 @@ npm run dev
 
 Buka `http://localhost:3000`. Login kasir di `/kasir/login` dengan user Supabase Auth yang emailnya sama dengan `STAFF_EMAIL` (buat user-nya di Supabase Dashboard → Authentication → Users, jangan aktifkan signup publik).
 
-Web Push hanya berfungsi di secure context: `http://localhost` atau HTTPS (deploy/tunnel). Di iPhone, situs harus ditambahkan ke Layar Utama dulu.
+Web Push hanya berfungsi di secure context: `http://localhost` atau HTTPS (deploy/tunnel). Di iPhone (iOS 16.4+), situs harus ditambahkan ke Layar Utama dari halaman menu (`/t/<kode>`) atau status pesanan (`/order/<id>`), lalu dibuka dari ikon Layar Utama supaya manifest dengan `start_url` halaman tersebut terpakai dan notifikasi bisa diaktifkan. Jangan tambah dari halaman utama `/`.
 
 ## Environment Variables
 

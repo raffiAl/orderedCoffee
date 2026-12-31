@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/Brand";
+import { HomeResume } from "@/components/HomeResume";
 
 export default function Home() {
   return (
@@ -53,6 +54,8 @@ export default function Home() {
             </p>
           </div>
         </div>
+
+        <HomeResume />
 
         <p className="mt-6 rounded-2xl border border-latte/60 bg-paper/70 px-4 py-3 text-xs leading-relaxed text-mocha">
           <span className="font-semibold text-espresso">Untuk staff:</span> kelola pesanan di{" "}

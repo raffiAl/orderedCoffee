@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   description:
     "Pesan kopi dari meja, bayar di kasir, dan dapat notifikasi saat pesanan siap diambil.",
   applicationName: "orderedCoffee",
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: "orderedCoffee",

@@ -378,6 +378,15 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
         </span>
       </header>
 
+      {iosHint && (
+        <div className="mb-4 rounded-2xl border border-latte/60 bg-latte/25 p-3 text-xs leading-relaxed text-mocha">
+          <span className="font-semibold text-espresso">Pakai iPhone?</span> Tap tombol Share di
+          Safari → <span className="font-semibold">Add to Home Screen</span>, lalu buka menu ini
+          dari ikon yang muncul. Pesan dari ikon tersebut (bukan tab Safari) supaya notifikasi
+          siap diambil bisa aktif.
+        </div>
+      )}
+
       {step === "menu" && (
         <>
           <div className="mb-5">
