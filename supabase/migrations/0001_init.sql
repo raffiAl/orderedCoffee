@@ -289,12 +289,19 @@ begin
     raise exception 'Terlalu banyak item dalam satu pesanan' using errcode = 'P0001';
   end if;
 
-  insert into public.order_counters as c (day, last_seq)
-  values (v_day, 1)
-  on conflict (day) do update set last_seq = c.last_seq + 1
-  returning last_seq into v_seq;
+  loop
+    insert into public.order_counters as c (day, last_seq)
+    values (v_day, 1)
+    on conflict (day) do update set last_seq = c.last_seq + 1
+    returning last_seq into v_seq;
 
-  v_code := substr('ABCDEFG', extract(isodow from v_day)::int, 1) || '-' || lpad(v_seq::text, 2, '0');
+    v_code := substr('ABCDEFG', extract(isodow from v_day)::int, 1) || '-' ||
+              lpad(v_seq::text, greatest(2, char_length(v_seq::text)), '0');
+
+    exit when not exists (
+      select 1 from public.orders where order_date = v_day and code = v_code
+    );
+  end loop;
 
   insert into public.orders (code, order_date, table_id, customer_name, status, total)
   values (v_code, v_day, v_table_id, v_name, 'pending', 0)

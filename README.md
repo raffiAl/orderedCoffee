@@ -54,6 +54,7 @@ Jalankan file SQL berikut berurutan di Supabase SQL Editor:
 
 1. `supabase/migrations/0001_init.sql` — tabel, RLS, RPC, seed 6 meja & 15 menu.
 2. `supabase/migrations/0002_grants.sql` — grant role API untuk tabel yang dibuat lewat SQL Editor.
+3. `supabase/migrations/0003_fix_order_counter.sql` — alokasi kode pesanan aman walau counter harian hilang/tertinggal.
 
 Kode meja hasil seed: `m1-4h7k`, `m2-9p2x`, `m3-6t3w`, `m4-8z5r`, `m5-3n7q`, `m6-2c9v` (Meja 01–06).
 

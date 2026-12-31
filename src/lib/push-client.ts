@@ -79,6 +79,14 @@ export async function enablePush(): Promise<{
   subscription?: BrowserPushSubscription;
   reason?: string;
 }> {
+  if (isIOS() && !isStandalonePwa()) {
+    return {
+      ok: false,
+      reason:
+        "Di iPhone, tambahkan dulu situs ini ke Layar Utama (Share → Add to Home Screen), lalu buka dari ikon tersebut untuk mengaktifkan notifikasi.",
+    };
+  }
+
   if (!pushSupported()) {
     return {
       ok: false,
@@ -121,10 +129,18 @@ export async function enablePush(): Promise<{
     return { ok: true, subscription: payload };
   } catch (err) {
     console.error("Gagal mengaktifkan push", err);
-    return {
-      ok: false,
-      reason: "Gagal mengaktifkan notifikasi. Coba lagi atau cek pengaturan browser.",
-    };
+    const name = err instanceof DOMException ? err.name : "";
+    let reason = "Gagal mengaktifkan notifikasi. Coba lagi atau cek pengaturan browser.";
+    if (name === "NotAllowedError") {
+      reason = "Izin notifikasi ditolak atau diblokir browser. Cek pengaturan situs di browser.";
+    } else if (name === "AbortError") {
+      reason =
+        "Browser gagal membuat langganan push. Di Brave, aktifkan \"Use Google services for push messaging\" di Pengaturan → Privacy, atau coba Chrome/Edge. Pastikan juga bukan mode privat.";
+    } else if (name === "NotSupportedError" || name === "SecurityError") {
+      reason =
+        "Browser ini tidak mengizinkan push di konteks ini. Buka lewat HTTPS dan pastikan bukan mode privat.";
+    }
+    return { ok: false, reason };
   }
 }
 

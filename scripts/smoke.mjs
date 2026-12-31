@@ -184,7 +184,7 @@ async function main() {
   const home = await fetch(BASE);
   check("GET / = 200", home.status === 200);
 
-  // Cleanup data tes + counter harian supaya demo tetap bersih
+  // Cleanup data tes; counter harian dikembalikan ke posisi pesanan nyata yang tersisa
   const { error: delOrdersError } = await admin.from("orders").delete().in("id", createdIds);
   if (delOrdersError) console.error("Gagal cleanup orders:", delOrdersError.message);
   const { data: firstRow } = await admin
@@ -192,17 +192,32 @@ async function main() {
     .select("order_date")
     .eq("id", createdIds[0])
     .maybeSingle();
-  const jakartaToday = new Intl.DateTimeFormat("en-CA", {
+  const day = firstRow?.order_date ?? new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-  const { error: counterError } = await admin
-    .from("order_counters")
-    .delete()
-    .eq("day", firstRow?.order_date ?? jakartaToday);
-  if (counterError) console.error("Gagal reset counter:", counterError.message);
+  const { data: remainingOrders, error: remainingError } = await admin
+    .from("orders")
+    .select("code")
+    .eq("order_date", day);
+  if (remainingError) {
+    console.error("Gagal baca sisa orders:", remainingError.message);
+  } else {
+    const seqs = (remainingOrders ?? [])
+      .map((row) => Number.parseInt(String(row.code).split("-")[1] ?? "", 10))
+      .filter((n) => Number.isFinite(n));
+    const counterError =
+      seqs.length === 0
+        ? (await admin.from("order_counters").delete().eq("day", day)).error
+        : (
+            await admin
+              .from("order_counters")
+              .upsert({ day, last_seq: Math.max(...seqs) }, { onConflict: "day" })
+          ).error;
+    if (counterError) console.error("Gagal sinkron counter:", counterError.message);
+  }
 
   console.log(failures === 0 ? "\nSEMUA TES LULUS" : `\n${failures} TES GAGAL`);
   process.exit(failures === 0 ? 0 : 1);
