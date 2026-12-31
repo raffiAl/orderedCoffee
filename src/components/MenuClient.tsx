@@ -483,8 +483,8 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             </p>
           </div>
 
-          <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-latte/25 bg-cream/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 backdrop-blur">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-latte/25 bg-cream/95 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 backdrop-blur">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2">
               {categories.map((cat) => {
                 const categoryStyle = getCategoryStyle(cat);
                 const active = category === cat;
@@ -494,7 +494,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
                     type="button"
                     onClick={() => setCategory(cat)}
                     aria-pressed={active}
-                    className={`flex w-full min-w-0 items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left text-[13px] font-semibold transition ${
+                    className={`flex shrink-0 items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-[13px] font-semibold transition ${
                       active
                         ? "bg-[#26362d] text-[#f7f1e7] shadow-[0_10px_22px_-14px_rgba(18,32,24,0.9)] ring-1 ring-leaf/70"
                         : "bg-[#1b2822] text-[#f7f1e7]/65 hover:text-[#f7f1e7]"
@@ -506,7 +506,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
                     >
                       <CategoryGlyph icon={categoryStyle.icon} className="h-[18px] w-[18px]" />
                     </span>
-                    <span className="truncate">{cat}</span>
+                    {cat}
                   </button>
                 );
               })}
