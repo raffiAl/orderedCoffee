@@ -4,6 +4,13 @@ import { sendOrderPush } from "@/lib/push-server";
 
 const STAFF_EMAIL = process.env.STAFF_EMAIL ?? "kasir@kopi.local";
 
+function requestOrigin(request: Request): string | undefined {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return undefined;
+  const proto = (request.headers.get("x-forwarded-proto") ?? "https").split(",")[0].trim();
+  return `${proto}://${host.split(",")[0].trim()}`;
+}
+
 const STATUS_LABEL: Record<string, string> = {
   pending: "menunggu pembayaran",
   accepted: "sedang disiapkan",
@@ -116,6 +123,7 @@ export async function POST(
       push = await sendOrderPush(
         { id: updated.id, code: updated.code, customer_name: updated.customer_name },
         target,
+        requestOrigin(request),
       );
     }
 

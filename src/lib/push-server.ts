@@ -32,11 +32,23 @@ function buildPayload(order: PushableOrder, kind: "accepted" | "ready") {
   };
 }
 
+function resolveVapidSubject(fallbackOrigin?: string): string | null {
+  const configured = process.env.VAPID_SUBJECT?.trim() ?? "";
+  const invalid =
+    !configured ||
+    /localhost/i.test(configured) ||
+    /\.local(?::\d+)?(?:\/|$)/i.test(configured);
+  if (!invalid) return configured;
+  if (fallbackOrigin && /^https:\/\//i.test(fallbackOrigin)) return fallbackOrigin;
+  return configured || null;
+}
+
 export async function sendOrderPush(
   order: PushableOrder,
   kind: "accepted" | "ready",
+  fallbackOrigin?: string,
 ): Promise<PushResult> {
-  const subject = process.env.VAPID_SUBJECT;
+  const subject = resolveVapidSubject(fallbackOrigin);
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!subject || !publicKey || !privateKey) {
@@ -80,7 +92,8 @@ export async function sendOrderPush(
         if (statusCode === 404 || statusCode === 410) {
           staleIds.push(sub.id);
         } else {
-          console.error("Push gagal dikirim", statusCode ?? err);
+          const body = (err as { body?: string }).body;
+          console.error("Push gagal dikirim", statusCode ?? err, body ? String(body).slice(0, 200) : "");
         }
       }
     }),

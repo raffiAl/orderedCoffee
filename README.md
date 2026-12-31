@@ -38,7 +38,7 @@ Salin `.env.example` menjadi `.env.local` lalu isi:
 | `STAFF_EMAIL` | Email akun kasir yang diizinkan |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public key VAPID untuk Web Push |
 | `VAPID_PRIVATE_KEY` | Private key VAPID (server only) |
-| `VAPID_SUBJECT` | `mailto:...` atau URL kontak |
+| `VAPID_SUBJECT` | `https://domain-kamu` atau `mailto:email@domain-valid` — jangan pakai `localhost` / domain `.local` (Apple menolak dengan `BadJwtToken`) |
 | `NEXT_PUBLIC_APP_URL` | URL aplikasi (mis. `http://localhost:3000` atau domain produksi) |
 | `SMOKE_STAFF_PASSWORD` | Opsional, hanya untuk script smoke test lokal |
 
