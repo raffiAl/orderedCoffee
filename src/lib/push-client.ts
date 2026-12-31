@@ -17,14 +17,22 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   return outputArray;
 }
 
+export function isInsecureContext(): boolean {
+  return typeof window !== "undefined" && window.isSecureContext === false;
+}
+
 export function pushSupported(): boolean {
   return (
     typeof window !== "undefined" &&
+    window.isSecureContext &&
     "serviceWorker" in navigator &&
     "PushManager" in window &&
     "Notification" in window
   );
 }
+
+export const INSECURE_CONTEXT_REASON =
+  "Notifikasi butuh alamat aman (HTTPS). Buka aplikasi lewat https:// atau localhost untuk mengaktifkan notifikasi.";
 
 export function pushPermission(): NotificationPermission | "unsupported" {
   if (!pushSupported()) return "unsupported";
@@ -74,8 +82,9 @@ export async function enablePush(): Promise<{
   if (!pushSupported()) {
     return {
       ok: false,
-      reason:
-        "Browser ini belum mendukung notifikasi web. Di iPhone, tambahkan dulu situs ini ke Layar Utama.",
+      reason: isInsecureContext()
+        ? INSECURE_CONTEXT_REASON
+        : "Browser ini belum mendukung notifikasi web. Di iPhone, tambahkan dulu situs ini ke Layar Utama.",
     };
   }
 

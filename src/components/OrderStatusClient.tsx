@@ -7,7 +7,9 @@ import { supabase } from "@/lib/supabase/client";
 import {
   enablePush,
   getExistingPushSubscription,
+  INSECURE_CONTEXT_REASON,
   iosNeedsInstallHint,
+  isInsecureContext,
   pushPermission,
 } from "@/lib/push-client";
 import { playChime, unlockAudio } from "@/lib/chime";
@@ -228,7 +230,10 @@ export function OrderStatusClient({ orderId }: { orderId: string }) {
   const copy = STATUS_COPY[order.status];
   const stepIndex = STEP_INDEX[order.status];
   const showPushCard =
-    !finalRef && order.status !== "ready" && pushUi !== "enabled" && pushUi !== "unsupported";
+    !finalRef &&
+    order.status !== "ready" &&
+    pushUi !== "enabled" &&
+    (pushUi !== "unsupported" || isInsecureContext());
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pt-5 pb-12">
@@ -324,7 +329,14 @@ export function OrderStatusClient({ orderId }: { orderId: string }) {
             </div>
           </div>
 
-          {iosHint && pushUi !== "denied" && (
+          {pushUi === "unsupported" && isInsecureContext() && (
+            <p className="mt-3 rounded-xl bg-latte/25 p-3 text-xs leading-relaxed text-mocha">
+              {INSECURE_CONTEXT_REASON} Kamu tetap bisa memantau status di halaman ini dan layar
+              counter.
+            </p>
+          )}
+
+          {iosHint && pushUi !== "denied" && pushUi !== "unsupported" && (
             <p className="mt-3 rounded-xl bg-latte/25 p-3 text-xs leading-relaxed text-mocha">
               <span className="font-semibold">Pakai iPhone?</span> Tap Share di Safari →
               <span className="font-semibold"> Add to Home Screen</span>, buka dari ikon tersebut,

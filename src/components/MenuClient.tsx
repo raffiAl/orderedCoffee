@@ -7,7 +7,9 @@ import { supabase } from "@/lib/supabase/client";
 import {
   enablePush,
   getExistingPushSubscription,
+  INSECURE_CONTEXT_REASON,
   iosNeedsInstallHint,
+  isInsecureContext,
   pushPermission,
   type BrowserPushSubscription,
 } from "@/lib/push-client";
@@ -613,8 +615,9 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
 
             {pushUi === "unsupported" && (
               <p className="mt-3 rounded-xl bg-latte/25 p-3 text-xs leading-relaxed text-mocha">
-                Browser ini belum mendukung notifikasi web. Kamu tetap bisa memantau status di
-                halaman pesanan dan melihat layar counter.
+                {isInsecureContext()
+                  ? `${INSECURE_CONTEXT_REASON} Kamu tetap bisa memantau status di halaman pesanan.`
+                  : "Browser ini belum mendukung notifikasi web. Kamu tetap bisa memantau status di halaman pesanan dan melihat layar counter."}
               </p>
             )}
 
