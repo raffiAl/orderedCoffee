@@ -132,12 +132,16 @@ export function OrderStatusClient({ orderId }: { orderId: string }) {
           setLoading(false);
 
           const prev = prevStatusRef.current;
-          if (prev !== next.status && next.status === "ready") {
-            playChime("ready");
-            try {
-              navigator.vibrate?.([300, 150, 300, 150, 300]);
-            } catch {
-              // abaikan
+          if (prev !== null && prev !== next.status) {
+            if (next.status === "ready") {
+              playChime("ready");
+              try {
+                navigator.vibrate?.([300, 150, 300, 150, 300]);
+              } catch {
+                // abaikan
+              }
+            } else if (next.status === "accepted") {
+              playChime("newOrder");
             }
           }
           prevStatusRef.current = next.status;
@@ -387,9 +391,11 @@ export function OrderStatusClient({ orderId }: { orderId: string }) {
           <p>Notifikasi aktif. Kami akan mengirim kabar saat pesanan siap.</p>
           {iosStandalone && (
             <p className="mt-1 text-mocha">
-              Di iPhone, notif tampil sebagai banner singkat dan tidak bergetar (batasan iOS).
-              Cek Notification Center untuk riwayatnya, dan pastikan Sounds aktif di Pengaturan →
-              Notifikasi → orderedCoffee.
+              Di iPhone, notif tampil sebagai banner singkat dan tidak bergetar (batasan iOS), dan
+              bisa senyap saat aplikasi sedang dibuka — cek Notification Center. Supaya muncul di
+              layar kunci: Pengaturan → Notifikasi → orderedCoffee → aktifkan Lock Screen,
+              Notification Center, dan Sounds; matikan Focus/Notification Summary. Jangan
+              swipe-close aplikasi dari app switcher.
             </p>
           )}
         </div>

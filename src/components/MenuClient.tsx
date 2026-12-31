@@ -318,7 +318,12 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
       });
 
       if (error) {
-        setFormError(error.message || "Gagal membuat pesanan. Coba lagi.");
+        const technical = /abort|timeout|fetch failed|load failed|network/i.test(error.message ?? "");
+        setFormError(
+          technical
+            ? "Koneksi ke server terlalu lama atau terputus. Pesanan belum terkirim — cek koneksi lalu coba lagi."
+            : error.message || "Gagal membuat pesanan. Coba lagi.",
+        );
         setSubmitting(false);
         return;
       }
@@ -338,8 +343,14 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
       }
 
       router.push(`/order/${result.id}`);
-    } catch {
-      setFormError("Gagal membuat pesanan. Periksa koneksi lalu coba lagi.");
+    } catch (err) {
+      const technical =
+        err instanceof DOMException || /abort|timeout|fetch failed|load failed|network/i.test(String(err));
+      setFormError(
+        technical
+          ? "Koneksi ke server terlalu lama atau terputus. Pesanan belum terkirim — cek koneksi lalu coba lagi."
+          : "Gagal membuat pesanan. Periksa koneksi lalu coba lagi.",
+      );
       setSubmitting(false);
     }
   }
