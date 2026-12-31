@@ -1,0 +1,72 @@
+# orderedCoffee
+
+POS sederhana untuk satu coffee shop: pelanggan scan QR meja, pilih menu (dengan modifier), bayar di kasir, lalu dapat notifikasi **pesanan siap diambil** lewat Web Push (gratis) plus layar TV counter sebagai fallback.
+
+## Fitur
+
+- **Pelanggan** (`/t/<kode-meja>`): menu per kategori, modifier (gula, es, extra), catatan, keranjang, checkout nama, status pesanan live.
+- **Notifikasi**: Web Push (VAPID, tanpa layanan berbayar) saat pesanan diterima & siap diambil + chime & getar. Fallback layar TV.
+- **Kasir** (`/kasir`): board Baru / Diproses / Siap, terima & proses, tolak dengan alasan, tandai siap (kirim push), sudah diambil, bunyi order baru, omzet & riwayat hari ini.
+- **QR Meja** (`/kasir/qr`): generate & cetak QR tiap meja sesuai origin yang dipakai (otomatis pakai domain HTTPS saat dideploy).
+- **Layar TV** (`/display`): daftar kode pesanan siap diambil + highlight pesanan baru siap + bunyi.
+- Kode pesanan harian `#<huruf hari A–G>-<nomor>`, auto-expire 30 menit setelah siap, RLS Supabase (anon tidak bisa baca tabel langsung, aksi staff dibatasi email `STAFF_EMAIL`).
+
+## Stack
+
+Next.js 16 (App Router, Turbopack, `cacheComponents`), React 19, Tailwind CSS v4, Supabase (Postgres + Auth, tanpa Realtime — polling), `web-push`, `qrcode`.
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev
+```
+
+Buka `http://localhost:3000`. Login kasir di `/kasir/login` dengan user Supabase Auth yang emailnya sama dengan `STAFF_EMAIL` (buat user-nya di Supabase Dashboard → Authentication → Users, jangan aktifkan signup publik).
+
+Web Push hanya berfungsi di secure context: `http://localhost` atau HTTPS (deploy/tunnel). Di iPhone, situs harus ditambahkan ke Layar Utama dulu.
+
+## Environment Variables
+
+Salin `.env.example` menjadi `.env.local` lalu isi:
+
+| Variabel | Keterangan |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable/anon key Supabase |
+| `SUPABASE_SECRET_KEY` | Secret/service key Supabase (server only) |
+| `STAFF_EMAIL` | Email akun kasir yang diizinkan |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public key VAPID untuk Web Push |
+| `VAPID_PRIVATE_KEY` | Private key VAPID (server only) |
+| `VAPID_SUBJECT` | `mailto:...` atau URL kontak |
+| `NEXT_PUBLIC_APP_URL` | URL aplikasi (mis. `http://localhost:3000` atau domain produksi) |
+| `SMOKE_STAFF_PASSWORD` | Opsional, hanya untuk script smoke test lokal |
+
+Generate pasangan VAPID:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+## Database
+
+Jalankan file SQL berikut berurutan di Supabase SQL Editor:
+
+1. `supabase/migrations/0001_init.sql` — tabel, RLS, RPC, seed 6 meja & 15 menu.
+2. `supabase/migrations/0002_grants.sql` — grant role API untuk tabel yang dibuat lewat SQL Editor.
+
+Kode meja hasil seed: `m1-4h7k`, `m2-9p2x`, `m3-6t3w`, `m4-8z5r`, `m5-3n7q`, `m6-2c9v` (Meja 01–06).
+
+## Tes
+
+Dengan dev server berjalan:
+
+```bash
+node --env-file=.env.local scripts/smoke.mjs
+```
+
+Base URL bisa diganti lewat `SMOKE_BASE` (default `http://localhost:3100`). Data tes otomatis dibersihkan.
+
+## Deploy
+
+Push ke GitHub lalu import repo di Vercel. Set semua env di Project Settings (kecuali `SMOKE_STAFF_PASSWORD`), isi `NEXT_PUBLIC_APP_URL` dengan domain Vercel, lalu redeploy supaya nilai `NEXT_PUBLIC_*` ter-inline.
