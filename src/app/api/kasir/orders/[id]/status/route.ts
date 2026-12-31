@@ -107,7 +107,9 @@ export async function POST(
       .update(patch)
       .eq("id", id)
       .eq("status", current.status)
-      .select("id, code, customer_name, status, accepted_at, ready_at, picked_at, rejected_at")
+      .select(
+        "id, code, customer_name, status, reject_reason, accepted_at, ready_at, picked_at, rejected_at",
+      )
       .maybeSingle();
 
     if (updateError) throw updateError;
@@ -119,9 +121,14 @@ export async function POST(
     }
 
     let push: Awaited<ReturnType<typeof sendOrderPush>> | null = null;
-    if (target === "accepted" || target === "ready") {
+    if (target === "accepted" || target === "ready" || target === "rejected") {
       push = await sendOrderPush(
-        { id: updated.id, code: updated.code, customer_name: updated.customer_name },
+        {
+          id: updated.id,
+          code: updated.code,
+          customer_name: updated.customer_name,
+          reject_reason: updated.reject_reason ?? reason,
+        },
         target,
         requestOrigin(request),
       );

@@ -1,15 +1,18 @@
 import { sendNotification, setVapidDetails } from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export type PushKind = "accepted" | "ready" | "rejected" | "expired";
+
 type PushableOrder = {
   id: string;
   code: string;
   customer_name: string;
+  reject_reason?: string | null;
 };
 
 type PushResult = { sent: number; failed: number; removed: number; skipped?: boolean };
 
-function buildPayload(order: PushableOrder, kind: "accepted" | "ready") {
+function buildPayload(order: PushableOrder, kind: PushKind) {
   if (kind === "ready") {
     return {
       title: `Pesanan ${order.code} siap diambil!`,
@@ -19,6 +22,29 @@ function buildPayload(order: PushableOrder, kind: "accepted" | "ready") {
       requireInteraction: true,
       renotify: true,
       vibrate: [300, 150, 300, 150, 300],
+    };
+  }
+  if (kind === "rejected") {
+    const reason = (order.reject_reason ?? "").trim() || "tidak disebutkan";
+    return {
+      title: `Pesanan ${order.code} ditolak`,
+      body: `Pesanan atas nama ${order.customer_name} tidak bisa diproses. Alasan: ${reason}. Hubungi kasir untuk bantuan.`,
+      tag: `order-${order.id}-rejected`,
+      url: `/order/${order.id}`,
+      requireInteraction: false,
+      renotify: true,
+      vibrate: [250, 120, 250],
+    };
+  }
+  if (kind === "expired") {
+    return {
+      title: `Pesanan ${order.code} kedaluwarsa`,
+      body: `Pesanan atas nama ${order.customer_name} tidak diambil dalam 30 menit setelah siap. Hubungi kasir bila masih membutuhkannya.`,
+      tag: `order-${order.id}-expired`,
+      url: `/order/${order.id}`,
+      requireInteraction: true,
+      renotify: true,
+      vibrate: [250, 120, 250, 120, 250],
     };
   }
   return {
@@ -45,7 +71,7 @@ function resolveVapidSubject(fallbackOrigin?: string): string | null {
 
 export async function sendOrderPush(
   order: PushableOrder,
-  kind: "accepted" | "ready",
+  kind: PushKind,
   fallbackOrigin?: string,
 ): Promise<PushResult> {
   const subject = resolveVapidSubject(fallbackOrigin);
@@ -83,7 +109,10 @@ export async function sendOrderPush(
         await sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           payload,
-          { TTL: 900, urgency: kind === "ready" ? "high" : "normal" },
+          {
+            TTL: kind === "rejected" || kind === "expired" ? 3600 : 900,
+            urgency: kind === "ready" || kind === "expired" ? "high" : "normal",
+          },
         );
         sent += 1;
       } catch (err) {

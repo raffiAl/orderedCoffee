@@ -5,11 +5,13 @@ POS sederhana untuk satu coffee shop: pelanggan scan QR meja, pilih menu (dengan
 ## Fitur
 
 - **Pelanggan** (`/t/<kode-meja>`): menu per kategori, modifier (gula, es, extra), catatan, keranjang, checkout nama, status pesanan live.
-- **Notifikasi**: Web Push (VAPID, tanpa layanan berbayar) saat pesanan diterima & siap diambil + chime & getar. Fallback layar TV.
-- **Kasir** (`/kasir`): board Baru / Diproses / Siap, terima & proses, tolak dengan alasan, tandai siap (kirim push), sudah diambil, bunyi order baru, omzet & riwayat hari ini.
-- **QR Meja** (`/kasir/qr`): generate & cetak QR tiap meja sesuai origin yang dipakai (otomatis pakai domain HTTPS saat dideploy).
+- **Notifikasi**: Web Push (VAPID, tanpa layanan berbayar) saat pesanan diterima, siap diambil, ditolak (dengan alasan), atau kedaluwarsa + chime & getar. Fallback layar TV.
+- **Kasir** (`/kasir`): board Baru / Diproses / Siap, terima & proses, tolak dengan alasan, tandai siap (kirim push), sudah diambil, bunyi order baru, omzet & riwayat hari ini. Dashboard juga mengecek pesanan kedaluwarsa tiap ~15 detik dan mengirim push "kedaluwarsa".
+- **Kelola Menu** (`/kasir/menu`): tambah/edit/hapus menu, atur harga & kategori, tandai menu habis/tersedia, dan kelola modifier (grup + opsi) langsung dari dashboard.
+- **Meja & QR** (`/kasir/meja`): tambah/edit/nonaktifkan/hapus meja, preview QR, unduh QR PNG per meja; `/kasir/qr` untuk cetak massal semua meja aktif.
 - **Layar TV** (`/display`): daftar kode pesanan siap diambil + highlight pesanan baru siap + bunyi.
 - Kode pesanan harian `#<huruf hari A–G>-<nomor>`, auto-expire 30 menit setelah siap, RLS Supabase (anon tidak bisa baca tabel langsung, aksi staff dibatasi email `STAFF_EMAIL`).
+- **Hardening**: `create_order` membatasi laju pesanan per meja (cooldown nama sama 8 detik, maks 5 pesanan aktif per meja, maks 15 pesanan/10 menit per meja) dan menolak harga akhir negatif.
 
 ## Stack
 
@@ -39,7 +41,6 @@ Salin `.env.example` menjadi `.env.local` lalu isi:
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public key VAPID untuk Web Push |
 | `VAPID_PRIVATE_KEY` | Private key VAPID (server only) |
 | `VAPID_SUBJECT` | `https://domain-kamu` atau `mailto:email@domain-valid` — jangan pakai `localhost` / domain `.local` (Apple menolak dengan `BadJwtToken`) |
-| `NEXT_PUBLIC_APP_URL` | URL aplikasi (mis. `http://localhost:3000` atau domain produksi) |
 | `SMOKE_STAFF_PASSWORD` | Opsional, hanya untuk script smoke test lokal |
 
 Generate pasangan VAPID:
@@ -55,6 +56,7 @@ Jalankan file SQL berikut berurutan di Supabase SQL Editor:
 1. `supabase/migrations/0001_init.sql` — tabel, RLS, RPC, seed 6 meja & 15 menu.
 2. `supabase/migrations/0002_grants.sql` — grant role API untuk tabel yang dibuat lewat SQL Editor.
 3. `supabase/migrations/0003_fix_order_counter.sql` — alokasi kode pesanan aman walau counter harian hilang/tertinggal.
+4. `supabase/migrations/0004_harden_create_order.sql` — rate limit `create_order` per meja + tolak harga akhir negatif.
 
 Kode meja hasil seed: `m1-4h7k`, `m2-9p2x`, `m3-6t3w`, `m4-8z5r`, `m5-3n7q`, `m6-2c9v` (Meja 01–06).
 
@@ -70,4 +72,6 @@ Base URL bisa diganti lewat `SMOKE_BASE` (default `http://localhost:3100`). Data
 
 ## Deploy
 
-Push ke GitHub lalu import repo di Vercel. Set semua env di Project Settings (kecuali `SMOKE_STAFF_PASSWORD`), isi `NEXT_PUBLIC_APP_URL` dengan domain Vercel, lalu redeploy supaya nilai `NEXT_PUBLIC_*` ter-inline.
+Push ke GitHub lalu import repo di Vercel. Set semua env di Project Settings (kecuali `SMOKE_STAFF_PASSWORD`), dengan `VAPID_SUBJECT` memakai domain HTTPS Vercel (mis. `https://ordered-coffee.vercel.app`), lalu redeploy supaya nilai `NEXT_PUBLIC_*` ter-inline.
+
+Catatan operasional: pesanan `ready` yang lewat 30 menit ditandai kedaluwarsa + dikirimi push saat dashboard kasir terbuka (endpoint staff `/api/kasir/expire` dipanggil berkala oleh dashboard) atau saat pelanggan/layar TV melakukan polling.

@@ -164,8 +164,24 @@ export function KasirDashboard() {
   useEffect(() => {
     if (!session) return;
     let active = true;
+    let lastExpire = 0;
     const tick = () => {
-      if (active) void fetchOrders();
+      if (!active) return;
+      void fetchOrders();
+
+      const token = sessionRef.current?.access_token;
+      if (token && Date.now() - lastExpire >= 15000) {
+        lastExpire = Date.now();
+        void fetch("/api/kasir/expire", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((res) => (res.ok ? (res.json() as Promise<{ expired?: number }>) : null))
+          .then((json) => {
+            if (active && json && (json.expired ?? 0) > 0) void fetchOrders();
+          })
+          .catch(() => {});
+      }
     };
     tick();
     const interval = setInterval(tick, 2500);
@@ -450,10 +466,22 @@ export function KasirDashboard() {
             Layar TV
           </Link>
           <Link
+            href="/kasir/menu"
+            className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
+          >
+            Kelola Menu
+          </Link>
+          <Link
+            href="/kasir/meja"
+            className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
+          >
+            Meja & QR
+          </Link>
+          <Link
             href="/kasir/qr"
             className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
           >
-            QR Meja
+            Cetak QR
           </Link>
           <button
             type="button"

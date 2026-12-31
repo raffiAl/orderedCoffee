@@ -84,12 +84,18 @@ export function QrPrintClient() {
             Cetak dan tempel di tiap meja. QR mengarah ke {origin || "alamat aplikasi ini"}.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/kasir"
             className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
           >
             ← Dashboard
+          </Link>
+          <Link
+            href="/kasir/meja"
+            className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
+          >
+            Kelola meja
           </Link>
           <button
             type="button"
