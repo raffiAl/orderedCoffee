@@ -484,7 +484,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
           </div>
 
           <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-latte/25 bg-cream/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 backdrop-blur">
-            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {categories.map((cat) => {
                 const categoryStyle = getCategoryStyle(cat);
                 const active = category === cat;
@@ -494,19 +494,19 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
                     type="button"
                     onClick={() => setCategory(cat)}
                     aria-pressed={active}
-                    className={`flex shrink-0 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-[13px] font-semibold transition ${
+                    className={`flex w-full min-w-0 items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-left text-[13px] font-semibold transition ${
                       active
                         ? "bg-[#26362d] text-[#f7f1e7] shadow-[0_10px_22px_-14px_rgba(18,32,24,0.9)] ring-1 ring-leaf/70"
                         : "bg-[#1b2822] text-[#f7f1e7]/65 hover:text-[#f7f1e7]"
                     }`}
                   >
                     <span
-                      className="flex h-9 w-9 items-center justify-center rounded-full"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: categoryStyle.iconBg, color: "#16241c" }}
                     >
                       <CategoryGlyph icon={categoryStyle.icon} className="h-[18px] w-[18px]" />
                     </span>
-                    {cat}
+                    <span className="truncate">{cat}</span>
                   </button>
                 );
               })}
