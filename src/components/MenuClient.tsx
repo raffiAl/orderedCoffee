@@ -534,10 +534,10 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
               <button
                 type="button"
                 onClick={() => setStep("cart")}
-                className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-full bg-espresso px-5 py-3.5 text-cream shadow-[0_18px_40px_-16px_rgba(42,28,20,0.6)] transition active:scale-[0.99]"
+                className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-full border border-inverse-ink/10 bg-inverse px-5 py-3.5 text-inverse-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] transition active:scale-[0.99]"
               >
                 <span className="flex items-center gap-2 text-sm font-medium">
-                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-cream/15 px-1.5 text-xs font-semibold">
+                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-inverse-ink/15 px-1.5 text-xs font-semibold">
                     {cartCount}
                   </span>
                   Lihat keranjang
@@ -617,19 +617,19 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             ))}
           </div>
 
-          <div className="mt-6 rounded-3xl bg-espresso p-4 text-cream shadow-[0_18px_40px_-22px_rgba(42,28,20,0.7)]">
+          <div className="mt-6 rounded-3xl border border-inverse-ink/10 bg-inverse p-4 text-inverse-ink shadow-[0_18px_40px_-22px_rgba(0,0,0,0.55)]">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-cream/75">Total</span>
+              <span className="text-sm text-inverse-ink/75">Total</span>
               <span className="text-xl font-bold tracking-tight">{formatRupiah(cartTotal)}</span>
             </div>
-            <p className="mt-1 text-xs text-cream/60">Dibayar di kasir setelah pesanan dikirim.</p>
+            <p className="mt-1 text-xs text-inverse-ink/60">Dibayar di kasir setelah pesanan dikirim.</p>
             <button
               type="button"
               onClick={() => {
                 setStep("checkout");
                 setFormError(null);
               }}
-              className="mt-4 w-full rounded-full bg-cream py-3 text-sm font-semibold text-espresso transition active:scale-[0.99]"
+              className="mt-4 w-full rounded-full bg-cta py-3 text-sm font-semibold text-cta-ink transition active:scale-[0.99]"
             >
               Lanjut ke checkout
             </button>
@@ -726,13 +726,13 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             )}
           </div>
 
-          <div className="mt-6 rounded-3xl bg-espresso p-4 text-cream shadow-[0_18px_40px_-22px_rgba(42,28,20,0.7)]">
+          <div className="mt-6 rounded-3xl border border-inverse-ink/10 bg-inverse p-4 text-inverse-ink shadow-[0_18px_40px_-22px_rgba(0,0,0,0.55)]">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-cream/75">Total bayar di kasir</span>
+              <span className="text-sm text-inverse-ink/75">Total bayar di kasir</span>
               <span className="text-xl font-bold tracking-tight">{formatRupiah(cartTotal)}</span>
             </div>
             {formError && (
-              <p className="mt-3 rounded-xl bg-accent/20 px-3 py-2 text-xs leading-relaxed text-cream">
+              <p className="mt-3 rounded-xl bg-accent/20 px-3 py-2 text-xs leading-relaxed text-inverse-ink">
                 {formError}
               </p>
             )}
@@ -740,11 +740,11 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
               type="button"
               onClick={submitOrder}
               disabled={submitting}
-              className="mt-4 w-full rounded-full bg-cream py-3 text-sm font-semibold text-espresso transition active:scale-[0.99] disabled:opacity-60"
+              className="mt-4 w-full rounded-full bg-cta py-3 text-sm font-semibold text-cta-ink transition active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? "Mengirim pesanan…" : "Buat pesanan"}
             </button>
-            <p className="mt-2 text-center text-xs text-cream/55">
+            <p className="mt-2 text-center text-xs text-inverse-ink/55">
               Setelah ini kamu dapat kode pesanan untuk ditunjukkan ke kasir.
             </p>
           </div>

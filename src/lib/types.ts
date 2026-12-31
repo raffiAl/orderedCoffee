@@ -110,6 +110,25 @@ export type KasirOrder = {
   }[];
 };
 
+export type ReportOrder = {
+  id: string;
+  code: string;
+  customer_name: string;
+  status: OrderStatus;
+  total: number;
+  reject_reason: string | null;
+  created_at: string;
+  picked_at: string | null;
+  rejected_at: string | null;
+  expired_at: string | null;
+  tables: { label: string } | { label: string }[] | null;
+  order_items: {
+    name: string;
+    quantity: number;
+    unit_price: number;
+  }[];
+};
+
 export type PushPayload = {
   endpoint: string;
   p256dh: string;

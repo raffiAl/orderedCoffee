@@ -9,6 +9,10 @@
   --color-accent: #c2703d;
   --color-leaf: #2f7d4f;
   --color-scrim: #2a1c14;
+  --color-inverse: #2a1c14;
+  --color-inverse-ink: #f7f2ea;
+  --color-cta: #f7f2ea;
+  --color-cta-ink: #2a1c14;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -27,6 +31,10 @@
     --color-accent: #d07c48;
     --color-leaf: #3f9a6b;
     --color-scrim: #000000;
+    --color-inverse: #2a2019;
+    --color-inverse-ink: #f3ebe1;
+    --color-cta: #d07c48;
+    --color-cta-ink: #14100d;
   }
 }
 
@@ -39,6 +47,10 @@
   --color-accent: #c2703d;
   --color-leaf: #2f7d4f;
   --color-scrim: #2a1c14;
+  --color-inverse: #2a1c14;
+  --color-inverse-ink: #f7f2ea;
+  --color-cta: #f7f2ea;
+  --color-cta-ink: #2a1c14;
   color-scheme: only light;
 }
 
@@ -51,6 +63,10 @@
   --color-accent: #c2703d;
   --color-leaf: #2f7d4f;
   --color-scrim: #2a1c14;
+  --color-inverse: #2a1c14;
+  --color-inverse-ink: #f7f2ea;
+  --color-cta: #f7f2ea;
+  --color-cta-ink: #2a1c14;
   color-scheme: dark;
 }
 
@@ -137,6 +153,10 @@ body {
     --color-accent: #c2703d;
     --color-leaf: #2f7d4f;
     --color-scrim: #2a1c14;
+    --color-inverse: #2a1c14;
+    --color-inverse-ink: #f7f2ea;
+    --color-cta: #f7f2ea;
+    --color-cta-ink: #2a1c14;
   }
   .print-hidden {
     display: none !important;

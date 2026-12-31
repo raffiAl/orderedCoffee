@@ -466,6 +466,12 @@ export function KasirDashboard() {
             Layar TV
           </Link>
           <Link
+            href="/kasir/rekap"
+            className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
+          >
+            Rekap
+          </Link>
+          <Link
             href="/kasir/menu"
             className="rounded-full border border-latte bg-paper px-4 py-2 text-xs font-medium text-mocha"
           >

@@ -180,9 +180,15 @@ async function main() {
     rejectedStatus?.status === "rejected" && rejectedStatus?.reject_reason === "Bahan habis",
   );
 
-  // 10. Halaman utama bisa diakses
+  // 10. Halaman utama & rekap bisa diakses
   const home = await fetch(BASE);
   check("GET / = 200", home.status === 200);
+
+  const rekap = await fetch(`${BASE}/kasir/rekap`);
+  check(
+    "GET /kasir/rekap = 200",
+    rekap.status === 200 && (await rekap.text()).includes("Rekap"),
+  );
 
   // Cleanup data tes; counter harian dikembalikan ke posisi pesanan nyata yang tersisa
   const { error: delOrdersError } = await admin.from("orders").delete().in("id", createdIds);

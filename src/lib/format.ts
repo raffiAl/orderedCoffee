@@ -26,14 +26,17 @@ export function formatDateTime(iso: string | null | undefined): string {
   }).format(date);
 }
 
-export function isSameJakartaDay(iso: string, reference = new Date()): boolean {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
+export function jakartaDateString(date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  });
-  return fmt.format(new Date(iso)) === fmt.format(reference);
+  }).format(date);
+}
+
+export function isSameJakartaDay(iso: string, reference = new Date()): boolean {
+  return jakartaDateString(new Date(iso)) === jakartaDateString(reference);
 }
 
 export function minutesSince(iso: string | null | undefined): number {

@@ -7,6 +7,7 @@ POS sederhana untuk satu coffee shop: pelanggan scan QR meja, pilih menu (dengan
 - **Pelanggan** (`/t/<kode-meja>`): menu per kategori, modifier (gula, es, extra), catatan, keranjang, checkout nama, status pesanan live.
 - **Notifikasi**: Web Push (VAPID, tanpa layanan berbayar) saat pesanan diterima, siap diambil, ditolak (dengan alasan), atau kedaluwarsa + chime & getar. Fallback layar TV.
 - **Kasir** (`/kasir`): board Baru / Diproses / Siap, terima & proses, tolak dengan alasan, tandai siap (kirim push), sudah diambil, bunyi order baru, omzet & riwayat hari ini. Dashboard juga mengecek pesanan kedaluwarsa tiap ~15 detik dan mengirim push "kedaluwarsa".
+- **Rekap & Histori** (`/kasir/rekap`): pilih tanggal (Hari ini/Kemarin/date picker), lihat omzet dari pesanan diambil, rata-rata transaksi, jumlah item terjual, menu terlaris, breakdown status, dan histori semua pesanan hari itu.
 - **Kelola Menu** (`/kasir/menu`): tambah/edit/hapus menu, atur harga & kategori, tandai menu habis/tersedia, dan kelola modifier (grup + opsi) langsung dari dashboard.
 - **Meja & QR** (`/kasir/meja`): tambah/edit/nonaktifkan/hapus meja, preview QR, unduh QR PNG per meja; `/kasir/qr` untuk cetak massal semua meja aktif.
 - **Layar TV** (`/display`): daftar kode pesanan siap diambil + highlight pesanan baru siap + bunyi.
