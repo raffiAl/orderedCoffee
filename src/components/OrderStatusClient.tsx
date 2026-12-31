@@ -10,6 +10,8 @@ import {
   INSECURE_CONTEXT_REASON,
   iosNeedsInstallHint,
   isInsecureContext,
+  isIOS,
+  isStandalonePwa,
   pushPermission,
 } from "@/lib/push-client";
 import { playChime, unlockAudio } from "@/lib/chime";
@@ -99,6 +101,9 @@ export function OrderStatusClient({ orderId }: { orderId: string }) {
     }
   });
   const [iosHint] = useState(() => iosNeedsInstallHint());
+  const [iosStandalone] = useState(
+    () => typeof window !== "undefined" && isIOS() && isStandalonePwa(),
+  );
   const prevStatusRef = useRef<OrderStatus | null>(null);
 
   useEffect(() => {
@@ -378,9 +383,16 @@ export function OrderStatusClient({ orderId }: { orderId: string }) {
       )}
 
       {pushUi === "enabled" && !finalRef && (
-        <p className="mt-4 rounded-xl bg-leaf/10 px-3 py-2 text-xs text-leaf">
-          Notifikasi aktif. Kami akan mengirim kabar saat pesanan siap.
-        </p>
+        <div className="mt-4 rounded-xl bg-leaf/10 px-3 py-2 text-xs leading-relaxed text-leaf">
+          <p>Notifikasi aktif. Kami akan mengirim kabar saat pesanan siap.</p>
+          {iosStandalone && (
+            <p className="mt-1 text-mocha">
+              Di iPhone, notif tampil sebagai banner singkat dan tidak bergetar (batasan iOS).
+              Cek Notification Center untuk riwayatnya, dan pastikan Sounds aktif di Pengaturan →
+              Notifikasi → orderedCoffee.
+            </p>
+          )}
+        </div>
       )}
 
       <section className="mt-4 rounded-2xl border border-espresso/5 bg-paper p-4 shadow-sm">

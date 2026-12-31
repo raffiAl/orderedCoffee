@@ -396,7 +396,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             </p>
           </div>
 
-          <div className="no-scrollbar sticky top-0 z-10 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-cream/95 px-4 py-2 backdrop-blur">
+          <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap gap-2 border-b border-latte/30 bg-cream px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
             {categories.map((cat) => (
               <button
                 key={cat}
