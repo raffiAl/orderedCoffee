@@ -534,10 +534,10 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
               <button
                 type="button"
                 onClick={() => setStep("cart")}
-                className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-full border border-cart-ink/15 bg-cart px-5 py-3.5 text-cart-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] transition active:scale-[0.99]"
+                className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-full border border-cream/10 bg-espresso px-5 py-3.5 text-cream shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] transition active:scale-[0.99]"
               >
                 <span className="flex items-center gap-2 text-sm font-medium">
-                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-cart-ink/15 px-1.5 text-xs font-semibold">
+                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-cream/15 px-1.5 text-xs font-semibold">
                     {cartCount}
                   </span>
                   Lihat keranjang
