@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Brand } from "@/components/Brand";
 import { supabase } from "@/lib/supabase/client";
@@ -23,6 +23,17 @@ import type {
 } from "@/lib/types";
 
 type Step = "menu" | "cart" | "checkout";
+
+const NAME_STORAGE_KEY = "orderedCoffee:customerName";
+
+function readStoredName(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return (window.localStorage.getItem(NAME_STORAGE_KEY) ?? "").slice(0, 40);
+  } catch {
+    return "";
+  }
+}
 
 type PushUiState = "idle" | "enabling" | "enabled" | "error" | "unsupported" | "denied";
 
@@ -85,8 +96,9 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
   const [sheetQty, setSheetQty] = useState(1);
   const [sheetNote, setSheetNote] = useState("");
 
-  const [customerName, setCustomerName] = useState("");
+  const [customerName, setCustomerName] = useState<string>(() => readStoredName());
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const [pushUi, setPushUi] = useState<PushUiState>(() => {
@@ -279,7 +291,19 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
     }
   }
 
+  function updateCustomerName(value: string) {
+    const next = value.slice(0, 40);
+    setCustomerName(next);
+    try {
+      if (next.trim()) localStorage.setItem(NAME_STORAGE_KEY, next);
+      else localStorage.removeItem(NAME_STORAGE_KEY);
+    } catch {
+      // storage diblokir
+    }
+  }
+
   async function submitOrder() {
+    if (submittingRef.current) return;
     setFormError(null);
     const cleanName = customerName.trim();
     if (cleanName.length < 1) {
@@ -295,6 +319,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       let subscription = pushSub;
@@ -324,7 +349,6 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             ? "Koneksi ke server terlalu lama atau terputus. Pesanan belum terkirim — cek koneksi lalu coba lagi."
             : error.message || "Gagal membuat pesanan. Coba lagi.",
         );
-        setSubmitting(false);
         return;
       }
 
@@ -338,11 +362,17 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
         ].slice(0, 10);
         localStorage.setItem("orderedCoffee:orders", JSON.stringify(next));
         localStorage.removeItem(cartKey);
+        localStorage.setItem(NAME_STORAGE_KEY, cleanName);
       } catch {
         // abaikan
       }
 
-      router.push(`/order/${result.id}`);
+      setCart([]);
+      setStep("menu");
+      setSheetItem(null);
+      setFormError(null);
+      setCustomerName(cleanName);
+      router.replace(`/order/${result.id}`);
     } catch (err) {
       const technical =
         err instanceof DOMException || /abort|timeout|fetch failed|load failed|network/i.test(String(err));
@@ -351,6 +381,8 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
           ? "Koneksi ke server terlalu lama atau terputus. Pesanan belum terkirim — cek koneksi lalu coba lagi."
           : "Gagal membuat pesanan. Periksa koneksi lalu coba lagi.",
       );
+    } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -381,10 +413,15 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pt-5 pb-32">
+    <main
+      className={`mx-auto flex min-h-screen w-full flex-col px-4 pt-5 pb-32 ${
+        step === "menu" ? "max-w-3xl" : "max-w-2xl"
+      }`}
+    >
       <header className="mb-5 flex items-center justify-between">
         <Brand className="text-lg" />
-        <span className="rounded-full border border-latte/60 bg-paper px-3 py-1 text-xs font-medium text-mocha">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-latte/60 bg-paper px-3 py-1 text-[11px] font-medium tracking-wide text-mocha">
+          <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
           {menu.table.label}
         </span>
       </header>
@@ -401,22 +438,27 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
       {step === "menu" && (
         <>
           <div className="mb-5">
-            <h1 className="text-2xl font-bold tracking-tight">Mau ngopi apa hari ini?</h1>
-            <p className="mt-1 text-sm text-mocha">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
+              Menu · {menu.table.label}
+            </p>
+            <h1 className="mt-1.5 text-[28px] font-bold leading-tight tracking-tight">
+              Mau ngopi apa hari ini?
+            </h1>
+            <p className="mt-1.5 max-w-md text-sm leading-relaxed text-mocha">
               Pilih menu, bayar di kasir, lalu tunggu notifikasi siap diambil.
             </p>
           </div>
 
-          <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap gap-2 border-b border-latte/30 bg-cream px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
+          <div className="sticky top-0 z-20 -mx-4 mb-5 flex flex-wrap gap-2 border-b border-latte/25 bg-cream/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 backdrop-blur">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
                   category === cat
-                    ? "bg-espresso text-cream"
-                    : "border border-latte/60 bg-paper text-mocha"
+                    ? "bg-espresso text-cream shadow-sm shadow-espresso/20"
+                    : "border border-latte/60 bg-paper/80 text-mocha"
                 }`}
               >
                 {cat}
@@ -424,37 +466,67 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             ))}
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {visibleItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => openSheet(item)}
                 disabled={!item.is_available}
-                className="flex w-full items-start justify-between gap-4 rounded-2xl border border-espresso/5 bg-paper p-4 text-left shadow-sm transition active:scale-[0.99] disabled:opacity-55"
+                className="group flex w-full flex-col rounded-3xl border border-espresso/5 bg-paper p-4 text-left shadow-[0_1px_0_rgba(42,28,20,0.03),0_14px_34px_-24px_rgba(42,28,20,0.35)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_1px_0_rgba(42,28,20,0.03),0_20px_40px_-24px_rgba(42,28,20,0.45)] active:scale-[0.99] disabled:translate-y-0 disabled:opacity-55 disabled:shadow-none"
               >
-                <div className="min-w-0">
-                  <h2 className="font-semibold leading-snug">{item.name}</h2>
-                  {item.description && (
-                    <p className="mt-1 text-sm leading-relaxed text-mocha/85">{item.description}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-mocha/55">
+                      {item.category}
+                    </p>
+                    <h2 className="mt-1 text-[15px] font-semibold leading-snug tracking-tight">
+                      {item.name}
+                    </h2>
+                  </div>
+                  {!item.is_available && (
+                    <span className="shrink-0 rounded-full bg-latte/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-mocha">
+                      Habis
+                    </span>
                   )}
-                  <p className="mt-2 font-semibold text-accent">{formatRupiah(item.price)}</p>
                 </div>
-                <span
-                  className={`mt-0.5 shrink-0 rounded-full px-4 py-1.5 text-sm font-medium ${
-                    item.is_available
-                      ? "bg-espresso text-cream"
-                      : "bg-latte/40 text-mocha"
-                  }`}
-                >
-                  {item.is_available ? "Tambah" : "Habis"}
-                </span>
+                {item.description && (
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-mocha/85">
+                    {item.description}
+                  </p>
+                )}
+                <div className="mt-4 flex items-end justify-between border-t border-latte/35 pt-3">
+                  <span className="text-sm font-semibold tracking-tight">
+                    {formatRupiah(item.price)}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${
+                      item.is_available
+                        ? "bg-espresso text-cream group-hover:bg-accent"
+                        : "bg-latte/40 text-mocha"
+                    }`}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      className="h-4 w-4"
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </span>
+                </div>
               </button>
             ))}
           </div>
 
           {visibleItems.length === 0 && (
-            <p className="mt-8 text-center text-sm text-mocha">Belum ada menu di kategori ini.</p>
+            <p className="mt-8 rounded-3xl border border-dashed border-latte p-6 text-center text-sm text-mocha">
+              Belum ada menu di kategori ini.
+            </p>
           )}
 
           {cart.length > 0 && (
@@ -462,7 +534,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
               <button
                 type="button"
                 onClick={() => setStep("cart")}
-                className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-full bg-espresso px-5 py-3.5 text-cream shadow-xl shadow-espresso/25 transition active:scale-[0.99]"
+                className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-full bg-espresso px-5 py-3.5 text-cream shadow-[0_18px_40px_-16px_rgba(42,28,20,0.6)] transition active:scale-[0.99]"
               >
                 <span className="flex items-center gap-2 text-sm font-medium">
                   <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-cream/15 px-1.5 text-xs font-semibold">
@@ -495,7 +567,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             {cart.map((line) => (
               <div
                 key={line.key}
-                className="rounded-2xl border border-espresso/5 bg-paper p-4 shadow-sm"
+                className="rounded-3xl border border-espresso/5 bg-paper p-4 shadow-[0_1px_0_rgba(42,28,20,0.03),0_14px_34px_-24px_rgba(42,28,20,0.35)]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -545,10 +617,10 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             ))}
           </div>
 
-          <div className="mt-6 rounded-2xl bg-espresso p-4 text-cream">
+          <div className="mt-6 rounded-3xl bg-espresso p-4 text-cream shadow-[0_18px_40px_-22px_rgba(42,28,20,0.7)]">
             <div className="flex items-center justify-between">
               <span className="text-sm text-cream/75">Total</span>
-              <span className="text-xl font-bold">{formatRupiah(cartTotal)}</span>
+              <span className="text-xl font-bold tracking-tight">{formatRupiah(cartTotal)}</span>
             </div>
             <p className="mt-1 text-xs text-cream/60">Dibayar di kasir setelah pesanan dikirim.</p>
             <button
@@ -579,7 +651,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             {menu.table.label} · {cartCount} item · {formatRupiah(cartTotal)}
           </p>
 
-          <div className="rounded-2xl border border-espresso/5 bg-paper p-4 shadow-sm">
+          <div className="rounded-3xl border border-espresso/5 bg-paper p-4 shadow-[0_1px_0_rgba(42,28,20,0.03),0_14px_34px_-24px_rgba(42,28,20,0.35)]">
             <label htmlFor="customer-name" className="text-sm font-semibold">
               Nama untuk dipanggil
             </label>
@@ -587,18 +659,20 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
               id="customer-name"
               type="text"
               value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
+              onChange={(e) => updateCustomerName(e.target.value)}
               maxLength={40}
-              autoComplete="off"
+              autoComplete="name"
+              enterKeyHint="done"
               placeholder="Contoh: Budi"
               className="mt-2 w-full rounded-xl border border-latte bg-cream/60 px-4 py-3 text-base outline-none transition focus:border-espresso"
             />
-            <p className="mt-2 text-xs text-mocha">
-              Kasir akan memanggil nama ini dan kode pesananmu. Maksimal 40 karakter.
+            <p className="mt-2 text-xs leading-relaxed text-mocha">
+              Kasir akan memanggil nama ini dan kode pesananmu. Nama diingat di perangkat ini.
+              Maksimal 40 karakter.
             </p>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-espresso/5 bg-paper p-4 shadow-sm">
+          <div className="mt-4 rounded-3xl border border-espresso/5 bg-paper p-4 shadow-[0_1px_0_rgba(42,28,20,0.03),0_14px_34px_-24px_rgba(42,28,20,0.35)]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold">Notifikasi pesanan siap</h2>
@@ -652,10 +726,10 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
             )}
           </div>
 
-          <div className="mt-6 rounded-2xl bg-espresso p-4 text-cream">
+          <div className="mt-6 rounded-3xl bg-espresso p-4 text-cream shadow-[0_18px_40px_-22px_rgba(42,28,20,0.7)]">
             <div className="flex items-center justify-between">
               <span className="text-sm text-cream/75">Total bayar di kasir</span>
-              <span className="text-xl font-bold">{formatRupiah(cartTotal)}</span>
+              <span className="text-xl font-bold tracking-tight">{formatRupiah(cartTotal)}</span>
             </div>
             {formError && (
               <p className="mt-3 rounded-xl bg-accent/20 px-3 py-2 text-xs leading-relaxed text-cream">
