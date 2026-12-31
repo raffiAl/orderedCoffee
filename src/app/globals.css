@@ -13,6 +13,8 @@
   --color-inverse-ink: #f7f2ea;
   --color-cta: #f7f2ea;
   --color-cta-ink: #2a1c14;
+  --color-cart: #2a1c14;
+  --color-cart-ink: #f7f2ea;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -35,6 +37,8 @@
     --color-inverse-ink: #f3ebe1;
     --color-cta: #d07c48;
     --color-cta-ink: #14100d;
+    --color-cart: #d9c3a5;
+    --color-cart-ink: #2a1c14;
   }
 }
 
@@ -51,6 +55,8 @@
   --color-inverse-ink: #f7f2ea;
   --color-cta: #f7f2ea;
   --color-cta-ink: #2a1c14;
+  --color-cart: #2a1c14;
+  --color-cart-ink: #f7f2ea;
   color-scheme: only light;
 }
 
@@ -67,6 +73,8 @@
   --color-inverse-ink: #f7f2ea;
   --color-cta: #f7f2ea;
   --color-cta-ink: #2a1c14;
+  --color-cart: #2a1c14;
+  --color-cart-ink: #f7f2ea;
   color-scheme: dark;
 }
 
@@ -157,6 +165,8 @@ body {
     --color-inverse-ink: #f7f2ea;
     --color-cta: #f7f2ea;
     --color-cta-ink: #2a1c14;
+    --color-cart: #2a1c14;
+    --color-cart-ink: #f7f2ea;
   }
   .print-hidden {
     display: none !important;
