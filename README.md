@@ -10,6 +10,7 @@ POS sederhana untuk satu coffee shop: pelanggan scan QR meja, pilih menu (dengan
 - **Kelola Menu** (`/kasir/menu`): tambah/edit/hapus menu, atur harga & kategori, tandai menu habis/tersedia, dan kelola modifier (grup + opsi) langsung dari dashboard.
 - **Meja & QR** (`/kasir/meja`): tambah/edit/nonaktifkan/hapus meja, preview QR, unduh QR PNG per meja; `/kasir/qr` untuk cetak massal semua meja aktif.
 - **Layar TV** (`/display`): daftar kode pesanan siap diambil + highlight pesanan baru siap + bunyi.
+- **Tema**: mode terang/gelap mengikuti setelan sistem (`prefers-color-scheme`); layar TV selalu gelap dan halaman cetak QR selalu terang.
 - Kode pesanan harian `#<huruf hari A–G>-<nomor>`, auto-expire 30 menit setelah siap, RLS Supabase (anon tidak bisa baca tabel langsung, aksi staff dibatasi email `STAFF_EMAIL`).
 - **Hardening**: `create_order` membatasi laju pesanan per meja (cooldown nama sama 8 detik, maks 5 pesanan aktif per meja, maks 15 pesanan/10 menit per meja) dan menolak harga akhir negatif.
 

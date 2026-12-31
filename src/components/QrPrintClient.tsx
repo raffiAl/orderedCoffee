@@ -75,7 +75,8 @@ export function QrPrintClient() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pt-5 pb-12">
+    <main className="theme-light min-h-screen w-full bg-cream">
+      <div className="mx-auto w-full max-w-5xl px-4 pt-5 pb-12">
       <header className="print-hidden mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Brand href="/kasir" className="text-lg" />
@@ -142,6 +143,7 @@ export function QrPrintClient() {
       {tables.length === 0 && !error && (
         <p className="mt-8 text-center text-sm text-mocha">Belum ada meja aktif.</p>
       )}
+      </div>
     </main>
   );
 }

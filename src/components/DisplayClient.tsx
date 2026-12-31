@@ -98,7 +98,7 @@ export function DisplayClient() {
   }, [freshCodes]);
 
   return (
-    <main className="flex min-h-screen flex-col bg-espresso px-6 py-6 text-cream">
+    <main className="theme-dark flex min-h-screen flex-col bg-espresso px-6 py-6 text-cream">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-cream/10 pb-4">
         <div className="flex items-center gap-4">
           <Brand href={null} light className="text-2xl" />

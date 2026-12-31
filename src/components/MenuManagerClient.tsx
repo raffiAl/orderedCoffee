@@ -365,7 +365,7 @@ function MenuItemEditor({
   const modalLabel = itemId ? "Edit Menu" : "Tambah Menu";
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-espresso/40 px-4 py-6">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-scrim/40 px-4 py-6">
       <div className="mx-auto w-full max-w-2xl rounded-2xl border border-espresso/10 bg-paper p-5 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>

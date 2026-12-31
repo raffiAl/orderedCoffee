@@ -457,7 +457,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
                 onClick={() => setCategory(cat)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
                   category === cat
-                    ? "bg-espresso text-cream shadow-sm shadow-espresso/20"
+                    ? "bg-espresso text-cream shadow-sm"
                     : "border border-latte/60 bg-paper/80 text-mocha"
                 }`}
               >
@@ -752,7 +752,7 @@ export function MenuClient({ tableToken }: { tableToken: string }) {
       )}
 
       {sheetItem && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-espresso/45 px-3 pb-0 backdrop-blur-sm">
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-scrim/45 px-3 pb-0 backdrop-blur-sm">
           <div className="animate-slide-up flex max-h-[88vh] w-full max-w-2xl flex-col rounded-t-3xl bg-paper shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-latte/40 px-5 pt-5 pb-4">
               <div>
